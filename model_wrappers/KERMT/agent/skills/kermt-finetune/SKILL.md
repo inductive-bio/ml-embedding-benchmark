@@ -26,7 +26,7 @@ launch the runner detached, return a run directory + container name.
 - **VRAM**: ≥ 8 GB for the default `batch_size 32` configuration. Lower VRAM
   works at smaller batch sizes — pass `--batch-size N` to override.
 - **Disk**: a few GB per run (checkpoint + features + logs).
-- **Driver / CUDA**: any host supporting CUDA 12.6 (the kermt image base).
+- **Driver / CUDA**: any host supporting CUDA 13.4 (the kermt image base).
   `kermt-setup` validates this up-front.
 
 ## Inputs

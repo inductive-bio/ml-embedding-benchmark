@@ -88,8 +88,9 @@ GPU presence + driver/CUDA version before any other skill is invoked.
 | `kermt-monitor` | 0 | — (no compute) | — |
 
 Driver / CUDA version: every workflow runs inside `kermt:latest`, which is
-built on `nvidia/cuda:12.6.3-cudnn-devel-ubuntu22.04`. The host driver must
-support CUDA 12.6 or newer. `kermt-setup` checks this; if it fails, the skill
+built on `nvidia/cuda:13.4.3-cudnn-devel-ubuntu22.04`. The host driver must
+support CUDA 13.4 or newer (or be a datacenter driver branch covered by the
+image's `NVIDIA_REQUIRE_CUDA` forward-compatibility list). `kermt-setup` checks this; if it fails, the skill
 surfaces the gap and stops.
 
 **Local execution.** All workflows assume a local CUDA-capable host. Users on

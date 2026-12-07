@@ -21,8 +21,8 @@ after the Dockerfile or `environment.yml` changes) before invoking any other
 ## Hardware requirements
 
 - **GPU**: at least one CUDA-capable NVIDIA GPU visible to the host. The image
-  is based on `nvidia/cuda:12.6.3-cudnn-devel-ubuntu22.04`, so the host driver
-  must support CUDA 12.6. Verify with host `nvidia-smi` before invoking.
+  is based on `nvidia/cuda:13.4.3-cudnn-devel-ubuntu22.04`, so the host driver
+  must support CUDA 13.4. Verify with host `nvidia-smi` before invoking.
 - **Host docker**: docker engine + nvidia-container-toolkit. Without the
   toolkit, `docker run --gpus all` will fail at step 2 of the workflow below.
 - **Disk**: ≈ 50 GB free for the built kermt image (`docker image inspect
@@ -74,10 +74,13 @@ Let `HELPER=$KERMT_REPO/agent/scripts/kermt_container.sh`.
    ```
    $HELPER check_gpu
    ```
-   This runs `docker run --rm --gpus all nvidia/cuda:12.6.3-base-ubuntu22.04
-   nvidia-smi` and checks the exit status. Non-zero → tell the user to install
-   `nvidia-container-toolkit` on the host and confirm a CUDA-capable NVIDIA GPU
-   is visible to the host (`nvidia-smi` on the host should also work). Stop
+   This runs `docker run --rm --gpus all <probe image> nvidia-smi` and checks
+   the exit status. The probe image is `kermt:latest` if built, else the CUDA
+   base image matching the Dockerfile's `FROM` (`$KERMT_PROBE_IMAGE`), so a
+   host driver too old for the kermt image fails here. Non-zero → tell the user
+   to install `nvidia-container-toolkit` on the host, confirm a CUDA-capable
+   NVIDIA GPU is visible to the host (`nvidia-smi` on the host should also
+   work), and check that the host driver supports CUDA 13.4. Stop
    here; without GPU passthrough the kermt image will build but no workflow
    will run.
 

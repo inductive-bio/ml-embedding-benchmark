@@ -9,6 +9,8 @@ dependencies:
   - rdkit=2025.09.1
   - cuik_molmaker>=0.3
   - descriptastorus=2.7.0.4
+  # descriptastorus imports six, but its current conda-forge build doesn't depend on it.
+  - six
   - optuna
   - scikit-learn
   - tensorboard

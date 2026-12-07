@@ -11,7 +11,7 @@ pytorch-lightning==0.8.4/transformers==3.5.1, none of which ship a wheel for
 Python >=3.10 (which Modal's own client library requires). See
 model_wrappers/molbert/Dockerfile.modal for how this is solved: a separate
 Python 3.7 interpreter lives side by side with the image's own (Modal-
-compatible) Python 3.11, copied straight out of the official
+compatible) Python 3.13, copied straight out of the official
 python:3.7-bullseye image rather than compiled from source (~72s vs. ~28
 minutes for an identical result, confirmed empirically) -- and
 finetune.py runs under that interpreter via subprocess, same pattern as

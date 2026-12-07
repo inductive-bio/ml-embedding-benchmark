@@ -9,9 +9,11 @@
 # Context dir for this Dockerfile is model_wrappers/graphmvp/ itself (see
 # scripts/modal_finetune_graphmvp.py's `context_dir=`).
 
-FROM python:3.7-bullseye AS py37
+# ARG-referenced so Dependabot leaves this stage on 3.7 (see molbert's file).
+ARG PY37_IMAGE=python:3.7-bullseye
+FROM ${PY37_IMAGE} AS py37
 
-FROM python:3.11-bullseye
+FROM python:3.13-bullseye
 
 COPY --from=py37 /usr/local /opt/py37
 
