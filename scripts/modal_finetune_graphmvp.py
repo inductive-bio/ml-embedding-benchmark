@@ -5,7 +5,7 @@
 
 Mirrors scripts/modal_finetune_molbert.py's structure exactly (see that
 file's docstring for the full reasoning): a separate Python 3.7 interpreter
-lives side by side with the image's own (Modal-compatible) Python 3.11,
+lives side by side with the image's own (Modal-compatible) Python 3.13,
 copied straight out of the official python:3.7-bullseye image rather than
 compiled from source, and finetune.py runs under it via subprocess.
 

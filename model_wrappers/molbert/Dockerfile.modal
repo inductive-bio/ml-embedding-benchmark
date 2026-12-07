@@ -7,7 +7,7 @@
 # huggingmolecules), whose deps DO have cp310/cp311 wheels, so bumping this
 # wrapper's own Python isn't an option.
 #
-# So the final image's primary python stays 3.11 (Modal-compatible), and a
+# So the final image's primary python is 3.13 (Modal-compatible), and a
 # fully separate Python 3.7 install lives side by side at /opt/py37, used
 # only via subprocess for molbert's actual training/inference code -- copied
 # straight out of the official python:3.7-bullseye image rather than
@@ -21,9 +21,12 @@
 # config/dataset/ are added afterward via ordinary `add_local_dir` on the
 # resulting Image, same as every other scripts/modal_finetune_*.py.
 
-FROM python:3.7-bullseye AS py37
+# The 3.7 image is referenced through an ARG so Dependabot (which only parses
+# literal FROM lines) won't propose bumping it: this stage must stay on 3.7.
+ARG PY37_IMAGE=python:3.7-bullseye
+FROM ${PY37_IMAGE} AS py37
 
-FROM python:3.11-bullseye
+FROM python:3.13-bullseye
 
 COPY --from=py37 /usr/local /opt/py37
 
