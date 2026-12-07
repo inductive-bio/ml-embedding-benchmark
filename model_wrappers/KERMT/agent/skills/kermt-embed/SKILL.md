@@ -24,7 +24,7 @@ SMILES, launch the runner blocking, return the per-readout `.npy` files.
 - **Disk**: depends on output size — roughly a few MB per 1k molecules at
   `hidden 800` per readout, so ~10–20 MB per 1k molecules across the 4
   readouts. Plus a small `canonical_smiles.npy` + `validity.npy` per run.
-- **Driver / CUDA**: any host supporting CUDA 12.6.
+- **Driver / CUDA**: any host supporting CUDA 13.4.
 
 ## Inputs
 

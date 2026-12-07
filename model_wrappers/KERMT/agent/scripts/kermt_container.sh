@@ -53,6 +53,15 @@ if [[ -z "${KERMT_REPO:-}" ]]; then
   unset _kermt_script_dir
 fi
 
+# GPU probe image: the CUDA base image of $KERMT_REPO/Dockerfile's FROM line, so
+# the container toolkit enforces the same NVIDIA_REQUIRE_CUDA as the kermt image.
+if [[ -z "${KERMT_PROBE_IMAGE:-}" ]]; then
+  _kermt_probe_tag="$(sed -nE 's#^FROM nvidia/cuda:([0-9.]+)-[a-z-]*(ubuntu[0-9.]+).*#\1-base-\2#p' \
+    "$KERMT_REPO/Dockerfile" 2>/dev/null | head -n 1)"
+  KERMT_PROBE_IMAGE="nvidia/cuda:${_kermt_probe_tag:-13.4.3-base-ubuntu22.04}"
+  unset _kermt_probe_tag
+fi
+
 # -----------------------------------------------------------------------------
 # Host environment checks
 # -----------------------------------------------------------------------------
@@ -75,10 +84,10 @@ kermt_check_system() {
   # populated `gaps` array when anything is below the per-workflow minimum,
   # exits 1 only on unexpected internal errors. Uses host nvidia-smi + df +
   # host python3 (stdlib only).
-  python3 - "$KERMT_REPO" "$KERMT_IMAGE" <<'PYEOF'
+  python3 - "$KERMT_REPO" "$KERMT_IMAGE" "$KERMT_PROBE_IMAGE" <<'PYEOF'
 import json, os, shutil, subprocess, sys
 
-repo, image = sys.argv[1], sys.argv[2]
+repo, image, probe_image = sys.argv[1], sys.argv[2], sys.argv[3]
 
 result = {
     "ok": True,
@@ -163,7 +172,7 @@ except Exception:
 # the small CUDA base image if that's the only one present; otherwise skip
 # (avoid pulling anything).
 def _probe_image():
-    for img in (image, "nvidia/cuda:12.6.3-base-ubuntu22.04"):
+    for img in (image, probe_image):
         r = subprocess.run(["docker", "image", "inspect", img], capture_output=True)
         if r.returncode == 0:
             return img
@@ -195,20 +204,20 @@ kermt_check_gpu() {
   # Probes whether `docker --gpus all` is wired up (nvidia-container-toolkit).
   # Image-selection priority (never pulls anything):
   #   1) $KERMT_IMAGE if it exists locally,
-  #   2) else nvidia/cuda:12.6.3-base-ubuntu22.04 if it exists locally,
+  #   2) else $KERMT_PROBE_IMAGE if it exists locally,
   #   3) else skip with a warning (return 0). The smoke test inside kermt_run
   #      will catch broken GPU passthrough later anyway.
   local probe_img=""
   if docker image inspect "$KERMT_IMAGE" >/dev/null 2>&1; then
     probe_img="$KERMT_IMAGE"
-  elif docker image inspect nvidia/cuda:12.6.3-base-ubuntu22.04 >/dev/null 2>&1; then
-    probe_img="nvidia/cuda:12.6.3-base-ubuntu22.04"
+  elif docker image inspect "$KERMT_PROBE_IMAGE" >/dev/null 2>&1; then
+    probe_img="$KERMT_PROBE_IMAGE"
   else
-    echo "[kermt] check_gpu: skipped — neither '$KERMT_IMAGE' nor 'nvidia/cuda:12.6.3-base-ubuntu22.04' is present locally. Run 'ensure_image' first, or this probe will be exercised by the in-container smoke test." >&2
+    echo "[kermt] check_gpu: skipped — neither '$KERMT_IMAGE' nor '$KERMT_PROBE_IMAGE' is present locally. Run 'ensure_image' first, or this probe will be exercised by the in-container smoke test." >&2
     return 0
   fi
   if ! docker run --rm --gpus all "$probe_img" nvidia-smi >/dev/null 2>&1; then
-    echo "[kermt] error: 'docker run --gpus all' failed (probe image: $probe_img). Install nvidia-container-toolkit and ensure the host has a CUDA-capable NVIDIA driver." >&2
+    echo "[kermt] error: 'docker run --gpus all' failed (probe image: $probe_img). Install nvidia-container-toolkit and ensure the host driver supports the image's CUDA version (see the probe image's NVIDIA_REQUIRE_CUDA)." >&2
     return 1
   fi
 }

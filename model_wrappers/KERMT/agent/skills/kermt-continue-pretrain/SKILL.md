@@ -42,7 +42,7 @@ prepares the corpus, launches the runner, and returns a run directory.
   These are rough starting points — pass `--batch-size N` to override.
 - **Disk**: tens of GB depending on corpus size + epochs (each checkpoint
   is several hundred MB).
-- **Driver / CUDA**: any host supporting CUDA 12.6 (the kermt image base).
+- **Driver / CUDA**: any host supporting CUDA 13.4 (the kermt image base).
   `kermt-setup` validates this up-front.
 
 ## Inputs

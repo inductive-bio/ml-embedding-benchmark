@@ -22,7 +22,7 @@ launch the runner blocking, return the predictions CSV.
 - **GPUs**: 1 (single-GPU). Multi-GPU inference is not currently supported.
 - **VRAM**: ≥ 4 GB for the default `batch_size 32`.
 - **Disk**: a few hundred MB per run (cleaned CSV + features + predictions).
-- **Driver / CUDA**: any host supporting CUDA 12.6 (the kermt image base).
+- **Driver / CUDA**: any host supporting CUDA 13.4 (the kermt image base).
 
 ## Inputs
 
